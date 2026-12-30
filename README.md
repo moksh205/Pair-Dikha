@@ -37,6 +37,11 @@ Paste only the relay list there, never an account password or a secret key.
 
 On a phone the buttons are on the screen. Hold the phone sideways.
 
+## Full screen
+
+The game goes to full screen when you start. The button at the top right switches it on and off.
+On an iPhone, Safari does not allow this: tap Share, then **Add to Home Screen**, and open the game from the new icon.
+
 ## Slow computer?
 
 The game makes the picture simpler by itself. You can also choose **Low** under your name or in the pause menu.

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { out, pause } from '../app.js';
+import { canFull, full, out, pause, switchFull } from '../app.js';
 import { input, press, thumbs } from '../game/input.js';
 import { setLook, setSound, use } from '../store.js';
 
@@ -59,12 +59,13 @@ function Buttons({ h }) {
   );
 }
 function Pause() {
-  const look = use((s) => s.look), sound = use((s) => s.sound), room = use((s) => s.room);
+  const look = use((s) => s.look), sound = use((s) => s.sound), room = use((s) => s.room), on = use((s) => s.full);
   return (
     <div className="pause"><div>
       <h2>{room ? 'The night goes on...' : 'Paused'}</h2>
-      <button className="big" onClick={() => pause(false)}>Keep playing</button>
+      <button className="big" onClick={() => { full(); pause(false); }}>Keep playing</button>
       <div className="row"><label>Picture<select value={look} onChange={(e) => setLook(e.target.value)}><option value="auto">Automatic</option><option value="high">High</option><option value="medium">Medium</option><option value="low">Low, for slow PCs</option></select></label><label className="tick"><input type="checkbox" checked={sound} onChange={(e) => setSound(e.target.checked)} />Sound</label></div>
+      {canFull && <button className="second" onClick={switchFull}>{on ? 'Leave full screen' : 'Full screen'}</button>}
       <button className="text" onClick={out}>{room ? 'Leave the room' : 'Back to the menu'}</button>
     </div></div>
   );

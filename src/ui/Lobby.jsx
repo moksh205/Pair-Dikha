@@ -3,6 +3,7 @@ import { MAX, link, out, startRoom } from '../app.js';
 import { toast, use } from '../store.js';
 import You from './You.jsx';
 import How from './How.jsx';
+import Full from './Full.jsx';
 
 export default function Lobby() {
   const room = use((s) => s.room), [open, setOpen] = useState(null);
@@ -27,6 +28,7 @@ export default function Lobby() {
       <nav className="corner">
         <button onClick={() => setOpen('you')}>{room.people.find((p) => p.id === room.you)?.name}<small>Character and lines</small></button>
         <button onClick={() => setOpen('how')}>How to play</button>
+        <Full />
       </nav>
       {open === 'you' && <You close={() => setOpen(null)} />}
       {open === 'how' && <How close={() => setOpen(null)} />}

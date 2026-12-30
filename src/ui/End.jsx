@@ -1,4 +1,4 @@
-import { again, out } from '../app.js';
+import { again, full, out } from '../app.js';
 import { use } from '../store.js';
 
 const clock = (t) => `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
@@ -16,7 +16,7 @@ export default function End() {
           <table><thead><tr><th /><th>Bhoots found</th><th>Friends who had to dance</th></tr></thead><tbody>{e.good.map((g) => <tr key={g.name}><th>{g.name}</th><td>{g.right}</td><td>{g.wrong}</td></tr>)}</tbody></table>
           <p className="time">Time: {clock(e.time)}</p>
           <div className="row">
-            {(!room || room.host) ? <button className="big" onClick={again}>{room ? 'Back to the room' : 'One more night'}</button> : <p className="busy">Waiting for the host...</p>}
+            {(!room || room.host) ? <button className="big" onClick={() => { full(); again(); }}>{room ? 'Back to the room' : 'One more night'}</button> : <p className="busy">Waiting for the host...</p>}
             <button className="text" onClick={out}>{room ? 'Leave the room' : 'Menu'}</button>
           </div>
         </section>

@@ -3,6 +3,7 @@ import { changeMe, joinRoom, makeRoom, practice } from '../app.js';
 import { set, use } from '../store.js';
 import You from './You.jsx';
 import How from './How.jsx';
+import Full from './Full.jsx';
 
 export default function Menu() {
   const busy = use((s) => s.busy), note = use((s) => s.note), invite = use((s) => s.invite), me = use((s) => s.me);
@@ -35,6 +36,7 @@ export default function Menu() {
       <nav className="corner">
         <button onClick={() => setOpen('you')}>{me.name || 'Your name'}<small>Character and lines</small></button>
         <button onClick={() => setOpen('how')}>How to play</button>
+        <Full />
       </nav>
       {open === 'you' && <You close={() => setOpen(null)} />}
       {open === 'how' && <How close={() => setOpen(null)} />}

@@ -4,7 +4,7 @@ import { Rules } from './game/rules.js';
 import { input, listen, start as startInput, unlock } from './game/input.js';
 import { sound, wake } from './game/sound.js';
 import { MAX, Room } from './net/room.js';
-import { LINES, get, set, toast } from './store.js';
+import { LINES, get, set, setBig, toast } from './store.js';
 
 let game, room, rules, timer, people = [], you = 'h', beat = 0;
 const FREE = ['priya', 'arjun', 'raju', 'simran', 'uncle', 'daadi'];
@@ -24,8 +24,8 @@ const WHY = { server: 'The room server did not answer. Check the internet and tr
 const ears = { join: (id, me) => { const p = tidy({ ...me, id }); p.who = free(p.who, id); people = [...people, p]; roster(); sound.back(); toast(`${p.name} is here!`, 'good'); if (rules && !rules.over) { rules.add(p); game.people = people; game.meet(p); room.send({ k: 'meet', p }); room.send({ k: 'start', people }, id); } },
   leave: (id) => { const p = people.find((q) => q.id === id); people = people.filter((q) => q.id !== id); if (rules) { rules.leave(id); tell(['gone', p?.name || 'A friend']); } if (p) toast(`${p.name} left.`, 'bad'); roster(); },
   message: hear, closed: () => { const lost = get().screen; out(); set({ note: lost === 'play' ? 'The connection to the host is gone, so the night is over.' : 'The host closed the room.' }); } };
-export async function makeRoom() { wake(); set({ busy: 'Making a room...', note: null }); room = new Room(ears); try { const code = await room.host(); you = 'h'; people = [tidy({ ...get().me, id: 'h', name: get().me.name || 'Host' })]; set({ busy: null, screen: 'room', room: { code, host: true, people, you } }); game.show(people); } catch (e) { room.close(); room = null; set({ busy: null, note: WHY[e] || WHY.server }); } }
-export async function joinRoom(code) { wake(); if (!/^[A-Za-z]{4}$/.test(code)) { set({ note: 'A room code has four letters.' }); return; } set({ busy: 'Looking for your friend...', note: null }); room = new Room(ears); try { await room.join(code, tidy({ ...get().me, id: 'x', name: get().me.name || 'Friend' })); set({ busy: null, invite: null }); } catch (e) { room?.close(); room = null; set({ busy: null, note: WHY[e] || WHY.server }); } }
+export async function makeRoom() { wake(); full(); set({ busy: 'Making a room...', note: null }); room = new Room(ears); try { const code = await room.host(); you = 'h'; people = [tidy({ ...get().me, id: 'h', name: get().me.name || 'Host' })]; set({ busy: null, screen: 'room', room: { code, host: true, people, you } }); game.show(people); } catch (e) { room.close(); room = null; set({ busy: null, note: WHY[e] || WHY.server }); } }
+export async function joinRoom(code) { wake(); if (code.length === 4) full(); if (!/^[A-Za-z]{4}$/.test(code)) { set({ note: 'A room code has four letters.' }); return; } set({ busy: 'Looking for your friend...', note: null }); room = new Room(ears); try { await room.join(code, tidy({ ...get().me, id: 'x', name: get().me.name || 'Friend' })); set({ busy: null, invite: null }); } catch (e) { room?.close(); room = null; set({ busy: null, note: WHY[e] || WHY.server }); } }
 export const link = () => { const u = new URL(location.href); u.search = ''; u.hash = ''; u.searchParams.set('room', get().room?.code || ''); return u.href; };
 function hear(from, m) {
   if (room?.isHost) { if (m.k === 'move') rules?.move(from, m); else if (m.k === 'act') act(from, m.a, m.b); else if (m.k === 'me') change(from, m.me); return; }
@@ -54,5 +54,13 @@ export function again() { if (!room) practice(); else if (room.isHost) { room.se
 function lobby() { rules = null; tick(false); game.home(); set({ screen: 'room', end: null, paused: false }); if (room?.isHost) roster(); else game.show(people); }
 export function out() { rules = null; tick(false); room?.close(); room = null; people = []; unlock(); game.home(); set({ screen: 'menu', room: null, end: null, paused: false, hud: null }); preview(); }
 export function pause(on) { if (get().screen !== 'play' || get().end) return; set({ paused: on }); if (on) { unlock(); input.on = false; input.hold = false; input.keys = {}; } else input.on = true; }
-export function full() { if (!get().touch) return; const d = document.documentElement; Promise.resolve(d.requestFullscreen?.()).then(() => screen.orientation?.lock?.('landscape')).catch(() => {}); }
+const isFull = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+export const canFull = !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen);
+// Hides the browser bar. Browsers allow this only right after a click or a tap.
+export function full(force) {
+  if (!canFull || isFull() || !(force || get().big)) return; const d = document.documentElement;
+  Promise.resolve(d.requestFullscreen ? d.requestFullscreen({ navigationUI: 'hide' }) : d.webkitRequestFullscreen()).then(() => { if (get().touch) screen.orientation?.lock?.('landscape')?.catch?.(() => {}); navigator.keyboard?.lock?.(['Escape'])?.catch?.(() => {}); }).catch(() => {});
+}
+export function switchFull() { if (isFull()) { setBig(false); (document.exitFullscreen || document.webkitExitFullscreen).call(document); } else { setBig(true); full(true); } }
+for (const e of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(e, () => set({ full: isFull() }));
 export { MAX };
